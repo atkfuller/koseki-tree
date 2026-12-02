@@ -1,0 +1,8 @@
+{
+  "prompt": "reader_v3",
+  "synth": "synth_v2",
+  "drafts_from": ["it01_reader_v1", "it02_reader_v2", "@self"],
+  "hints": ["yomitoku-decolor_x2", "paddle-decolor_x2"],
+  "views": ["full", "color", "quadrants"],
+  "exemplars": 1
+}

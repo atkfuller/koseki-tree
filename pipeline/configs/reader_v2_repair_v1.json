@@ -1,0 +1,7 @@
+{
+  "prompt": "reader_v2",
+  "hints": ["yomitoku-decolor_x2"],
+  "views": ["full", "color", "quadrants"],
+  "exemplars": 1,
+  "repair": "repair_v1"
+}

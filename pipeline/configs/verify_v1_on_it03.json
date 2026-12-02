@@ -1,0 +1,5 @@
+{
+  "verify": "verify_v1",
+  "base": "it03_synth_v1",
+  "drafts_from": ["it01_reader_v1", "it02_reader_v2", "it04_reader_v3_synth_v2"]
+}

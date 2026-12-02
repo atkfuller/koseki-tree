@@ -1,0 +1,34 @@
+.venv/
+.venvs/
+cache/
+logs/
+__pycache__/
+.DS_Store
+
+# human-review screen: real names and register scans, never commit or publish
+review/
+
+# family tree built from the translations: real names, never commit or publish
+tree/
+
+# reviewer identity decisions and the model learned from them: real names
+labels/
+
+# registers added from plain scans (koseki.collection): real scans, never commit or publish
+collection/
+
+# everything read from the registers (koseki.pipeline update): real names
+library/
+
+# real family data: the source workbooks and scans, the dataset made from them, every run's
+# readings, and the name grader's verdicts (which quote real names)
+*.xlsx
+koseki-pictures/
+dataset/
+runs/
+eval/
+.pytest_cache/
+
+# third-party handwriting samples (archive-owned images, 650 MB) and a separate repository
+japanese-handwriting-samples/
+koseki-translator/

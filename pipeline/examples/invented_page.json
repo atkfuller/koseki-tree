@@ -1,0 +1,88 @@
+{
+ "about": "An INVENTED koseki page (no such register exists), written the way the reference translator writes. Learn the conventions from it (who is listed, how names, relationships, events and life stories are written), never the content.",
+ "page_id": "example_page",
+ "head_of_household_en": "Taichi Yamada",
+ "address_en": "214, Higashino, Kamiura, Toyota, Hiroshima",
+ "people": [
+  {
+   "name_en": "Taichi Yamada",
+   "birth_iso": "1871-04-02",
+   "order": 1,
+   "sex": "M",
+   "father_en": "Kanbei",
+   "mother_en": "Tsuru",
+   "relationship_en": "1st Son of Kanbei & Tsuru Yamada",
+   "events": [
+    {"type": "marriage", "date_iso": "1894-11-20", "spouse_en": "Tsuruko Morikawa"},
+    {"type": "death", "date_iso": "1932-08-14", "spouse_en": null}
+   ],
+   "life_story_en": "He succeeded as head of household on Feb 3, 1899. Married with Tsuruko Morikawa on Nov 20, 1894. Died on Aug 14, 1932."
+  },
+  {
+   "name_en": "Tsuruko Morikawa",
+   "birth_iso": "1875-09-30",
+   "order": 2,
+   "sex": "F",
+   "father_en": "Gonsuke",
+   "mother_en": "Iku",
+   "relationship_en": "2nd Daughter of Gonsuke & Iku Morikawa",
+   "events": [
+    {"type": "marriage", "date_iso": "1894-11-20", "spouse_en": "Taichi Yamada"}
+   ],
+   "life_story_en": "She was from 88, Nishiura, Kamiura, Toyota, Hiroshima, and married with Taichi Yamada on Nov 20, 1894."
+  },
+  {
+   "name_en": "Haruno Yamada",
+   "birth_iso": "1896-01-17",
+   "order": 1,
+   "sex": "F",
+   "father_en": "Taichi",
+   "mother_en": "Tsuruko",
+   "relationship_en": "1st Daughter of Taichi & Tsuruko Yamada",
+   "events": [
+    {"type": "marriage", "date_iso": "1915-03-05", "spouse_en": "Rinzo Okabe"}
+   ],
+   "life_story_en": "Married with Rinzo Okabe on Mar 5, 1915, and moved to 1203, Okubo, Mihara, Hiroshima."
+  },
+  {
+   "name_en": "Kantaro Yamada",
+   "birth_iso": "1898-06-09",
+   "order": 1,
+   "sex": "M",
+   "father_en": "Taichi",
+   "mother_en": "Tsuruko",
+   "relationship_en": "1st Son of Taichi & Tsuruko Yamada",
+   "events": [
+    {"type": "marriage", "date_iso": "1921-02-11", "spouse_en": "Fumi Ishida"},
+    {"type": "divorce", "date_iso": "1923-10-02", "spouse_en": "Fumi Ishida"},
+    {"type": "marriage", "date_iso": "1925-04-18", "spouse_en": "Shizu Nakao"},
+    {"type": "death", "date_iso": "1961-12-30", "spouse_en": null}
+   ],
+   "life_story_en": "Married with Fumi Ishida on Feb 11, 1921. Divorced with Fumi on Oct 2, 1923. Married with Shizu Nakao on Apr 18, 1925. Died on Dec 30, 1961 in Brazil."
+  },
+  {
+   "name_en": "Kiku Yamada",
+   "birth_iso": "1901-11-25",
+   "order": 2,
+   "sex": "F",
+   "father_en": "Taichi",
+   "mother_en": "Tsuruko",
+   "relationship_en": "2nd Daughter of Taichi & Tsuruko Yamada",
+   "events": [
+    {"type": "death", "date_iso": "1903-07-08", "spouse_en": null}
+   ],
+   "life_story_en": "Died on Jul 8, 1903."
+  },
+  {
+   "name_en": "Genzo Yamada",
+   "birth_iso": "1904-03-21",
+   "order": 2,
+   "sex": "M",
+   "father_en": "Taichi",
+   "mother_en": "Tsuruko",
+   "relationship_en": "2nd Son of Taichi & Tsuruko Yamada",
+   "events": [],
+   "life_story_en": "He was born at Higashino, Kamiura, Toyota, Hiroshima."
+  }
+ ]
+}

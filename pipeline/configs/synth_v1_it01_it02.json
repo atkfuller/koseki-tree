@@ -1,0 +1,5 @@
+{
+  "synth": "synth_v1",
+  "drafts_from": ["it01_reader_v1", "it02_reader_v2"],
+  "hints": ["yomitoku-decolor_x2", "paddle-decolor_x2"]
+}
