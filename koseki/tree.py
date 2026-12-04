@@ -95,7 +95,7 @@ def export_records(run: Path) -> list[dict]:
                 "mother_ja": p.get("mother_ja"), "mother_en": p.get("mother_en"),
                 "parents_surname_en": p.get("parents_surname_en"),
                 "events": [{k2: e.get(k2) for k2 in ("type", "date_ja", "date_iso", "spouse_ja", "spouse_en",
-                                                      "text_en", "source_page")} for e in p.get("events") or []],
+                                                      "text_ja", "text_en", "source_page")} for e in p.get("events") or []],
                 "life_story_en": p.get("life_story_en"), "removed_from_register": p.get("removed_from_register"),
                 "uncertain": p.get("uncertain") or [],
             })
@@ -1238,6 +1238,8 @@ def build(run: Path = DEFAULT_RUN, mentions: Path | None = None, decisions_file:
                 P[pid]["flags"].append(msg)
     tree = finalize(tree)
     tree["date_problems"] = problems
+    from koseki import households
+    tree = households.build(tree, recs)
     tree = {"run": run.name, **tree}
     for key, c in tree.get("identity_candidates", {}).items():
         v = verdicts.get(key)

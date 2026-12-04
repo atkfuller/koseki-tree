@@ -37,6 +37,12 @@ installed are skipped.
     .venv/bin/python -m koseki.pipeline update add_yamada      # read what is new, rebuild tree/
     open tree/index.html
 
+The viewer has three views: **Tree** (parents with their children below; the + under a person
+opens their spouses and children; adopted children hang from a dotted line), **List**, and
+**Households**: each register as a household, with its head and address, how it passed from one
+head to the next (家督相続) or split off as a branch household (分家), and who joined and left.
+A person's details list the households they belonged to.
+
 `add` copies the page scans into `collection/` (private), crops each to the register's ruled
 frame (wide margins make the text smaller in every view the readers get; the original is kept,
 `--no-crop` skips this) and prepares them for reading. Read from plain scans this way, the 8

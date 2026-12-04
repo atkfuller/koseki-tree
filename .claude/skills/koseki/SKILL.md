@@ -49,8 +49,9 @@ cost <run-name>` afterwards). Tell the user the estimate (pages × about $4) and
 before starting an update.
 
 ## Look at the tree
-`open tree/index.html`: click a person for their details, their register pages (scans) and
-anything flagged to check. `tree/tree.ged` imports into Ancestry, MyHeritage, Gramps and others.
+`open tree/index.html`: click a person for their details, their register pages (scans), the
+households they belonged to and anything flagged to check. The Households tab shows each register
+as a household: how it passed from head to head or branched off, and who joined and left. `tree/tree.ged` imports into Ancestry, MyHeritage, Gramps and others.
 
 Readings are not perfect (about 85–90% of fields right on test pages). Flags in the tree mark
 what was uncertain: a date that cannot be right, two records that may be one person, a

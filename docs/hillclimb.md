@@ -258,3 +258,40 @@ Same 16 pages as the it06 read stage (8 dev + 8 train), reading stage only:
 plus one person left out (4 fields). That is the churn between any two runs, not a gain.
 Cost $77.92 ($4.87 a page against about $3.20, from reading the two sheet images in every
 agent). **Rejected**: `pipeline.json` does not use the sheet.
+
+## Owner's blind check of disputed dates (Phase 3, option 2, 2026-12-04)
+
+15 date disputes drawn at random from the 45 distinct date misses left in the library, shown to
+the owner (who does not read Japanese) as a shape-matching task: a red box round the one mark
+that decides the date, that mark enlarged, and the two candidate shapes with a tip (count the
+uprights: 十 / 廿 / 卅 / 卌; 六 against 七; one character or two), A/B in random order
+(`review/option2/shapes.html`, not committed: real scans).
+
+| scan matched | items |
+|---|---:|
+| the pipeline (answer key wrong) | 7 |
+| the answer key (genuine misread) | 5 |
+| can't tell | 3 (one skipped as too cursive) |
+
+The owner agreed with the AI blind checker on 8 of 12; the 4 disagreements all had the checker
+siding with the pipeline. Estimate: about 7 in 12 disputed dates are key errors, so true
+accuracy is roughly 92-93% (90-94% given 12 answers), not 88.9%. The 12 verdicts are in
+`eval/label_errors.json`; the 5 confirmed misreads were corrected in `library/`
+(`library/owner_fixes.json`). One of them, Susumu's death, is written 16th on one register and
+17th on another, and keeps both.
+
+## Doubt signals on dates (option 1 groundwork)
+
+Date fields of it07 (owner-confirmed key errors counted as right): 362 scored, 41 wrong.
+
+| rule | dates re-read | wrong | right |
+|---|---:|---:|---:|
+| any signal | 201 | 37 | 164 |
+| drafts and uncertain | 43 | 11 | 32 |
+| alt (rejected per-part verifier) or verify | 46 | 19 | 27 |
+| 3+ signals | 34 | 13 | 21 |
+
+Even the best rule re-reads more right dates than wrong ones, and about half of the "wrong" ones
+are key errors by the owner's check, so a perfect re-reader gains about 10 fields (1 point)
+while putting 27 right ones at risk; it08 broke 29 to fix 4. The two best signals (alt, verify)
+come from passes the simplified pipeline no longer runs. Zoomed re-reads were not run.

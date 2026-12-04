@@ -228,7 +228,17 @@ class Namer:
 GENERIC = {"birth", "marriage", "divorce", "death", "removed", "register", "from", "to", "in", "mother", "father", "eldest", "elder", "younger", "sister", "brother", "child",
            "children", "first", "second", "third", "fourth", "head", "household", "heir", "grandson", "granddaughter",
            "son", "daughter", "of", "the", "and", "adopted", "wife", "husband", "unknown", "name", "not", "recorded",
-           "married", "with", "divorced", "died", "adoption", "on", "an", "date", "born", "st", "nd", "rd", "th"}
+           "married", "with", "divorced", "died", "adoption", "on", "an", "date", "born", "st", "nd", "rd", "th",
+           # the fixed phrases for household moves (MOVE_WORDS)
+           "established", "branch", "succeeded", "as", "retired", "dissolved", "returned", "family", "moved", "new",
+           "address", "left", "entered", "record"}
+
+
+MOVE_WORDS = [(r"分家|branch", "Established a branch household"), (r"家督|相續|相続|succeed", "Succeeded as head of the household"),
+              (r"隠居|retire", "Retired as head of the household"), (r"離縁", "Adoption dissolved"),
+              (r"養子|adopt", "Adoption recorded"), (r"離婚|divorc", "Divorce recorded"), (r"婚姻|嫁|marri", "Marriage recorded"),
+              (r"復籍|returned", "Returned to the family register"), (r"轉籍|転籍|transfer", "Register moved to a new address"),
+              (r"除籍|removed|left", "Left the register"), (r"入籍|entered", "Entered the register")]
 
 
 def build(tree_file: Path, out: Path, seed: int = 7) -> Path:
@@ -292,14 +302,44 @@ def build(tree_file: Path, out: Path, seed: int = 7) -> Path:
              "mentioned_in": [page_name(m.split("#")[0]) for m in x.get("mentioned_in") or []]}
         if x.get("birth_range"):
             y["birth_range"] = {k: shift(v) for k, v in x["birth_range"].items()}
+        for k in ("adoptive_parents", "adopted_children"):
+            if x.get(k):
+                y[k] = list(x[k])
         if x["kind"] == "inferred":
             y["notes"] = ["Not named in these registers; implied by a younger sibling's recorded birth order."]
         people.append(y)
+    # households: links between them and who came and went, with invented names and no addresses;
+    # what a move was is said in a fixed phrase (the registers' own wording names real people and places)
+    def move(m):
+        t = (m.get("text_ja") or "") + " " + (m.get("text_en") or "")
+        what = next((w for k, w in MOVE_WORDS if re.search(k, t)), "Household record")
+        return {"date_iso": shift(m.get("date_iso")), "type": m.get("type"), "text_en": what, "text_ja": ""}
+    hh_name = {h["id"]: reg_name.get(h["id"], "register") for h in tree.get("households", [])}
+    head_en = {x["id"]: x["name_en"] for x in people}
+    head_ja = {x["id"]: x["name_ja"] for x in people}
+    link = lambda v: {"household": hh_name.get(v["household"], "register"), "kind": v["kind"], "date_iso": shift(v.get("date_iso"))}  # noqa: E731
+    households = [{
+        "id": hh_name[h["id"]], "registers": [reg_name.get(r, "register") for r in h["registers"]], "head": h["head"],
+        "head_name": head_en.get(h["head"]), "head_name_ja": head_ja.get(h["head"]), "family": fam_name(h["family"] or ""),
+        "pages": [page_name(pg) for pg in h["pages"]], "addresses": [],
+        "members": [{"person": m["person"], "role_ja": m.get("role_ja"), "moves": [move(v) for v in m["moves"]]} for m in h["members"]],
+        "from": link(h["from"]) if h.get("from") else None, "successors": [link(v) for v in h["successors"]],
+        "branches": [link(v) for v in h["branches"]],
+        "external": [{"kind": v["kind"], "person": v["person"], "date_iso": shift(v.get("date_iso")), "text_en": "Established a branch household"}
+                     for v in h["external"]]} for h in tree.get("households", [])]
+    HD = {h["id"]: h for h in households}
+    for y in people:
+        hs = [{"household": h["id"], "head": h["head"], "head_name": h["head_name"], "role_ja": m["role_ja"],
+               "is_head": h["head"] == y["id"], "moves": m["moves"]}
+              for h in households for m in h["members"] if m["person"] == y["id"]]
+        if hs:
+            y["households"] = hs
     rels = [shift_all({k: v for k, v in r.items() if k not in ("detail", "evidence", "source", "sources", "date_ja")})
             for r in tree["relationships"]]
     families = [shift_all(f) for f in tree["families"]]
     demo = {"run": "demo (invented names)", "people": people, "relationships": rels, "families": families,
-            "identity_candidates": [], "to_review": [], "other_named": [], "date_problems": [], "page_images": {}}
+            "identity_candidates": [], "to_review": [], "other_named": [], "date_problems": [], "page_images": {},
+            "households": households}
     blob = json.dumps(demo, ensure_ascii=False)
     # nothing real may be left: every real name word, Japanese name and register id
     words = {w.lower() for w in re.findall(r"[A-Za-z][A-Za-z'-]+", blob)}
