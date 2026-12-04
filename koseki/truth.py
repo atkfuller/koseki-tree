@@ -12,7 +12,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DATASET = ROOT / "dataset"
+DATA = Path(__import__("os").environ.get("KOSEKI_HOME") or ROOT).resolve()
+DATASET = DATA / "dataset"
 
 ORDINAL_RE = re.compile(r"^\s*(?:(\d+)(?:st|nd|rd|th)\s+)?(Son|Daughter)\s+of\s+(.+?)\s*$", re.I)
 FS_ID_RE = re.compile(r"\(?\b[0-9A-Z]{4}-[0-9A-Z]{3}\b\)?")

@@ -25,16 +25,23 @@ the project's own tools (.venv/bin/python).
 from __future__ import annotations
 
 import json
+import threading
+import os
 import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from koseki.preprocess import ROOT
+from koseki.preprocess import DATA, ROOT
 
-RUNS = ROOT / "runs"
+RUNS = DATA / "runs"
 DEFAULT_CONFIG = ROOT / "pipeline" / "configs" / "pipeline.json"
+# KOSEKI_BUDGET_USD: stop starting new agents once this run has spent that much (agents already
+# running finish, so a run can end a few dollars over). Rerunning the same command continues.
+BUDGET = float(os.environ.get("KOSEKI_BUDGET_USD") or "inf")
+_spent = [0.0]
+_spent_lock = threading.Lock()
 ALLOWED = ["Read", "Write", "Edit", "Glob", "Grep", "Bash(.venv/bin/python:*)", "Bash(ls:*)"]
 
 
@@ -48,6 +55,9 @@ def run_tasks(run_dir: Path, tasks: list[str], parallel: int = 6, model: str | N
         log = logs / f"{Path(task).stem}.json"
         if log.exists() and json.loads(log.read_text()).get("ok"):
             return json.loads(log.read_text())
+        with _spent_lock:
+            if _spent[0] >= BUDGET:
+                return {"task": task, "ok": False, "budget": True}
         prompt = (f"Read the task file {task} and carry it out exactly. It lists the only files you may open. "
                   f"Reply with the one-line summary it asks for.")
         cmd = ["claude", "-p", prompt, "--output-format", "json", "--allowedTools", *ALLOWED]
@@ -65,11 +75,16 @@ def run_tasks(run_dir: Path, tasks: list[str], parallel: int = 6, model: str | N
                "reply": out.get("result"), "cost_usd": out.get("total_cost_usd"), "usage": out.get("usage"),
                "stderr": p.stderr[-2000:] if p.returncode else ""}
         log.write_text(json.dumps(rec, ensure_ascii=False, indent=1))
+        with _spent_lock:
+            _spent[0] += rec["cost_usd"] or 0
         print(f"  {'done' if rec['ok'] else 'FAILED'} {Path(task).name} ({rec['seconds']}s): {str(rec['reply'])[:100]}", flush=True)
         return rec
 
     with ThreadPoolExecutor(max_workers=parallel) as ex:
         results = list(ex.map(one, tasks))
+    if any(r.get("budget") for r in results):
+        raise SystemExit(f"Spending cap reached (${_spent[0]:.2f} of ${BUDGET:.2f}): stopped before "
+                         f"{sum(bool(r.get('budget')) for r in results)} task(s). Raise the cap and rerun to continue.")
     failed = [r["task"] for r in results if not r["ok"]]
     if failed:
         raise SystemExit(f"{len(failed)} task(s) failed in {run_dir.name}; rerun the same command to retry: {failed[:3]}")
@@ -79,7 +94,12 @@ def run_tasks(run_dir: Path, tasks: list[str], parallel: int = 6, model: str | N
 def staged_tasks(run_dir: Path) -> list[list[str]]:
     """Task files grouped by stage, in order (stages.json from koseki.run, else every task)."""
     tasks = run_dir / "tasks"
-    units = json.loads((run_dir / ("pages.json" if (run_dir / "pages.json").exists() else "units.json")).read_text())
+    # a run's tasks are per unit: pages for reading, registers for the bundle stage (which also keeps
+    # a pages.json, so units.json wins when both exist)
+    names = {f.name for f in tasks.glob("*.md")}
+    cands = [json.loads((run_dir / n).read_text()) for n in ("units.json", "pages.json") if (run_dir / n).exists()]
+    units = next((u for u in cands if any(n.startswith(f"{x}.") or n == f"{x}.md" for x in u for n in names)),
+                 cands[0] if cands else [])
     if (run_dir / "stages.json").exists():
         groups = json.loads((run_dir / "stages.json").read_text())
         groups = [g if isinstance(g, list) else [g] for g in groups]
@@ -88,6 +108,8 @@ def staged_tasks(run_dir: Path) -> list[list[str]]:
             files = [str(tasks / f"{u}{s}.md") for s in g for u in units if (tasks / f"{u}{s}.md").exists()]
             if files:
                 out.append(files)
+        if names and not out:  # never skip a stage silently
+            raise SystemExit(f"{run_dir.name}: {len(names)} task file(s) but none matched its units; nothing would run")
         return out
     return [sorted(str(f) for f in tasks.glob("*.md"))]
 
@@ -105,7 +127,7 @@ def run(name: str, pages: str = "all", config: Path = DEFAULT_CONFIG, parallel: 
     cfg_dir = RUNS / f"{name}_configs"
     cfg_dir.mkdir(parents=True, exist_ok=True)
     # the whole collection builds the real tree/; a run on some pages gets its own folder
-    out = ROOT / "tree" if pages == "all" else RUNS / f"{name}_tree"
+    out = DATA / "tree" if pages == "all" else RUNS / f"{name}_tree"
 
     def stage(label, run_id, prepare):
         run_dir = RUNS / run_id
@@ -149,7 +171,7 @@ def run(name: str, pages: str = "all", config: Path = DEFAULT_CONFIG, parallel: 
 
 
 # ---------------------------------------------------------------- adding registers over time
-LIBRARY = ROOT / "library"  # everything finished so far; private (real names)
+LIBRARY = DATA / "library"  # everything finished so far; private (real names)
 #   pred/<page_id>.json       final translation of every page read
 #   mentions/{known,pred}/    people named in the text, per register (ids anchored per register)
 #   judge/verdicts/*.json     the AI judge's answers to "same person?" questions
@@ -172,7 +194,7 @@ def update(name: str, config: Path = DEFAULT_CONFIG, parallel: int = 6, model: s
     from koseki.checks import check, issue_key
     from koseki.preprocess import pages as all_pages
     cfg = json.loads(Path(config).read_text())
-    out = ROOT / "tree"
+    out = DATA / "tree"
     for d in ("pred", "mentions/known", "mentions/pred", "judge/verdicts"):
         (LIBRARY / d).mkdir(parents=True, exist_ok=True)
     done = {f.stem for f in (LIBRARY / "pred").glob("*.json")}

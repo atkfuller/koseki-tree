@@ -32,3 +32,6 @@ __pycache__/
 # third-party handwriting samples (archive-owned images, 650 MB) and a separate repository
 /japanese-handwriting-samples/
 /koseki-translator/
+
+# other families' workspaces made in the web app (their scans, readings and trees): private
+/workspaces/

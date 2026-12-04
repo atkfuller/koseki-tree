@@ -32,12 +32,12 @@ import shutil
 import sys
 from pathlib import Path
 
-from koseki.preprocess import ROOT, pages
+from koseki.preprocess import DATA, ROOT, pages
 from koseki.truth import load_page, truth_people
 
-RUNS = ROOT / "runs"
+RUNS = DATA / "runs"
 PROMPTS = ROOT / "pipeline" / "prompts"
-HINTS = ROOT / "cache" / "hints"
+HINTS = DATA / "cache" / "hints"
 from koseki.views import VIEWS  # noqa: E402  (source-dependent: views_hires by default)
 
 # Hill-climbing set: train pages only, every family, handwritten old and new, one typed page.

@@ -19,10 +19,10 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from koseki.preprocess import DATASET, ROOT, pages
+from koseki.preprocess import DATA, DATASET, ROOT, pages
 
-RAW = ROOT / "cache" / "hires" / "raw"
-OUT = ROOT / "cache" / "hires"
+RAW = DATA / "cache" / "hires" / "raw"
+OUT = DATA / "cache" / "hires"
 FAMILY_DIR = {"kaneko": "kaneko", "tagomori": "tagomori", "takagi-maternal": "takagi",
               "takagi-paternal": "takagi", "yano": "yano"}
 MIN_CONFIDENT = 500

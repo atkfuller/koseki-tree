@@ -24,7 +24,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from koseki.preprocess import ROOT
+from koseki.preprocess import DATA, ROOT
 
 SURNAMES = [("山田", "Yamada"), ("森川", "Morikawa"), ("石田", "Ishida"), ("中尾", "Nakao"), ("岡部", "Okabe"),
             ("村上", "Murakami"), ("坂本", "Sakamoto"), ("西村", "Nishimura"), ("藤井", "Fujii"), ("松岡", "Matsuoka"),
@@ -139,7 +139,7 @@ def real_vocab(tree: dict) -> tuple[set[str], set[str]]:
             en.update(p.lower() for p in re.split(r"[-_]", f) if p.isalpha())
         for s in x.get("sources") or []:
             en.update(p.lower() for p in re.split(r"[-_#\d]+", s.get("register", "")) if p.isalpha())
-    rec_file = ROOT / "tree" / "records.json"
+    rec_file = DATA / "tree" / "records.json"
     if rec_file.exists():
         for r in json.loads(rec_file.read_text())["records"]:
             for k in ("name_en", "father_en", "mother_en", "relationship_en", "life_story_en", "address", "head_of_household"):
@@ -361,4 +361,4 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     opt = lambda flag, default=None: a[a.index(flag) + 1] if flag in a else default  # noqa: E731
     pos = [x for i, x in enumerate(a) if not x.startswith("--") and (i == 0 or not a[i - 1].startswith("--"))]
-    build(Path(pos[0]) if pos else ROOT / "tree" / "tree.json", ROOT / opt("--out", "demo"), int(opt("--seed", 7)))
+    build(Path(pos[0]) if pos else DATA / "tree" / "tree.json", ROOT / opt("--out", "demo"), int(opt("--seed", 7)))

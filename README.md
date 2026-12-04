@@ -30,6 +30,19 @@ readers get as hints, each in its own virtual environment under `.venvs/`:
 `.venvs/ndlocr-lite-src`. `scripts/ocr/run_engine.py` runs them; engines that are not
 installed are skipped.
 
+## The web app (local)
+
+    .venv/bin/python -m koseki.web          # then open http://127.0.0.1:8765
+
+A small website on this computer: start a family, upload each register's scans (a PDF or a photo of
+each page), see the estimated cost and time, tick to confirm a spending cap, and watch the reading
+run stage by stage; then open the family tree or download the GEDCOM. Each family is its own
+workspace under `workspaces/` (private, never committed), read by the same pipeline with
+`KOSEKI_HOME` pointing at it, so families never mix and no translated pages from another family are
+used as examples. The registers this project has already read appear as a read-only demo that
+opens instantly at no cost. Reading uses this computer's Claude account; the run stops starting new
+agents once it reaches the cap (`KOSEKI_BUDGET_USD`), and starting it again continues where it left off.
+
 ## Add your own registers (scans only)
 
     .venv/bin/python -m koseki.collection add yamada_taichi_1 "Yamada koseki.pdf" --pages 1-4

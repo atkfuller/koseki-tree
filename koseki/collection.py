@@ -23,6 +23,7 @@ After adding, `python -m koseki.pipeline update` reads the new registers and reb
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -201,6 +202,9 @@ def build_inputs(page_ids: list[str]) -> None:
         grid_view(pid)
     for engine, variant in OCR_ENGINES:
         py = ROOT / ".venvs" / engine / "bin" / "python"
+        if os.environ.get("KOSEKI_NO_OCR"):  # tests: views only
+            print(f"  OCR {engine}: skipped (KOSEKI_NO_OCR)")
+            continue
         if not py.exists():
             print(f"  OCR {engine}: not installed, skipped")
             continue

@@ -38,10 +38,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from koseki.dates import find_dates
-from koseki.preprocess import ROOT, pages
+from koseki.preprocess import DATA, ROOT, pages
 
-OUT = ROOT / "tree"
-DEFAULT_RUN = ROOT / "runs" / "it07_bundle_v2"
+OUT = DATA / "tree"
+DEFAULT_RUN = DATA / "runs" / "it07_bundle_v2"
 VARIANTS = str.maketrans({"髙": "高", "實": "実", "國": "国", "藏": "蔵", "澤": "沢", "邊": "辺", "齋": "斎",
                           "龍": "竜", "濱": "浜", "廣": "広", "榮": "栄", "壽": "寿", "ヱ": "エ", "ヰ": "イ",
                           "ヲ": "オ", "籠": "篭"})

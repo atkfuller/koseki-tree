@@ -15,6 +15,7 @@ Box coordinates are in the variant image's pixels. Existing outputs are skipped.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -23,8 +24,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-IMAGES = ROOT / "cache" / "images"
-OUT = ROOT / "cache" / "ocr"
+DATA = Path(os.environ.get("KOSEKI_HOME") or ROOT).resolve()  # a family's workspace, as in koseki.preprocess
+IMAGES = DATA / "cache" / "images"
+OUT = DATA / "cache" / "ocr"
 NDL_SRC = ROOT / ".venvs" / "ndlocr-lite-src" / "src"
 
 

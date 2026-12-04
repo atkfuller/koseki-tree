@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}{{ f.name }} · Koseki Family Tree{% endblock %}
+{% block body %}
+{% set running = f.job and f.job.status == "running" %}
+<a class="back" href="{{ url_for('index') }}">← All families</a>
+<div class="titlebar">
+  <h1>{{ f.name }}</h1>
+  {% if f.demo %}<span class="badge">Demo · read-only, already read</span>{% endif %}
+</div>
+
+{# ---------------- the finished tree first, when there is one #}
+{% if f.has_tree %}
+<section class="card result">
+  <div>
+    <h2>Family tree</h2>
+    <p class="muted">{{ f.people }} people · {{ f.households }} household{{ "" if f.households == 1 else "s" }} ·
+      {{ f.registers|length }} register{{ "" if f.registers|length == 1 else "s" }}</p>
+  </div>
+  <div class="actions">
+    <a class="btn big" href="{{ url_for('tree', fid=f.id) }}" target="_blank">Open the family tree</a>
+    <a class="btn ghost" href="{{ url_for('files', fid=f.id, sub='tree/tree.ged') }}">Download GEDCOM</a>
+  </div>
+</section>
+{% endif %}
+
+{# ---------------- work in progress #}
+{% if f.job %}
+<section class="card job" id="job" data-status="{{ f.job.status }}">
+  {% if f.job.kind == "update" %}
+    <h2>{% if running %}Reading the registers…{% elif f.job.status == "done" %}Finished reading{% else %}Reading stopped{% endif %}</h2>
+    <p class="muted">Started {{ f.job.started.replace("T", " ") }} · {{ f.job.pages }} page{{ "" if f.job.pages == 1 else "s" }} ·
+      <b id="spent">{{ f.job.spent|money }}</b> spent in total · this run's cap {{ f.job.cap|money }}</p>
+    <ol class="stages" id="stages">
+      {% for s in f.job.stages %}
+      <li class="{{ 'done' if s.started and s.total and s.done >= s.total else ('on' if s.started else '') }}">
+        <span class="lab">{{ s.label }}</span>
+        <span class="bar"><i style="width:{{ (100 * s.done / s.total)|round|int if s.total else (100 if s.started else 0) }}%"></i></span>
+        <span class="cnt">{{ (s.done ~ " / " ~ s.total) if s.total else ("nothing to do" if s.started else "") }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% if f.job.capped %}<p class="warn">The spending cap was reached. Raise it below and start again to continue: finished work is kept.</p>{% endif %}
+  {% else %}
+    <h2>{% if running %}Adding the scans…{% elif f.job.status == "done" %}Scans added{% else %}Adding the scans failed{% endif %}</h2>
+    <p class="muted">Register {{ f.job.register }}: cropping each page to the register frame and running text recognition.</p>
+  {% endif %}
+  {% if f.job.status == "failed" and not f.job.capped %}<p class="warn">Something went wrong. The last lines of the log are below.</p>{% endif %}
+  <details{% if f.job.status == "failed" %} open{% endif %}><summary>Details</summary><pre id="log">{{ f.job.log_tail|join("\n") }}</pre></details>
+  {% if running %}
+  <form method="post" action="{{ url_for('stop', fid=f.id) }}"><button class="btn ghost small">Stop</button></form>
+  {% endif %}
+</section>
+{% endif %}
+
+{# ---------------- step 2: read #}
+{% if not f.demo and f.new_pages and not running %}
+<section class="card confirm">
+  <h2>Read {{ est.pages }} new page{{ "" if est.pages == 1 else "s" }} and build the tree</h2>
+  <div class="est">
+    <div><b>{{ est.cost|money }}</b><span>estimated cost (about {{ cost_per_page|money }} a page)</span></div>
+    <div><b>~{{ est.minutes }} min</b><span>estimated time</span></div>
+  </div>
+  <p class="muted">Claude Code agents on this computer read each page twice, combine the readings, check each
+  register's pages against each other, find people named only in the text, re-read impossible dates and decide
+  which records are the same person. It uses this computer's Claude account, and the page images are sent to Claude
+  (Anthropic) to be read.</p>
+  <form method="post" action="{{ url_for('read', fid=f.id) }}" class="row">
+    <label class="cap">Spending cap $<input name="cap" type="number" min="1" step="1" value="{{ est.cap|round|int }}"></label>
+    <label class="agree"><input type="checkbox" name="agree" value="1"> I understand this spends up to the cap on this computer's Claude account</label>
+    <button class="btn big">Read and build the tree</button>
+  </form>
+</section>
+{% endif %}
+
+{# ---------------- step 1: add scans #}
+{% if not f.demo %}
+<section class="card">
+  <h2>{{ "Add another register" if f.registers else "Add a register" }}</h2>
+  <p class="muted">A register is one household's koseki, usually a few pages. Add each register on its own: a PDF of
+  its pages, or a photo of each page in order.</p>
+  <form method="post" action="{{ url_for('upload', fid=f.id) }}" enctype="multipart/form-data" class="upload" {% if running %}inert{% endif %}>
+    <label>Family name <input name="family_name" placeholder="e.g. Yamada" required></label>
+    <label><span>Head of household <small>(optional)</small></span> <input name="head_name" placeholder="e.g. Taichi"></label>
+    <label class="wide">Scans <input type="file" name="scans" multiple accept=".pdf,.jpg,.jpeg,.png,.tif,.tiff" required></label>
+    <label><span>PDF pages <small>(optional, e.g. 3-10)</small></span> <input name="pages" placeholder="all pages"></label>
+    <label class="check"><input type="checkbox" name="no_crop" value="1"> Don't crop to the register frame</label>
+    <button class="btn">Add the scans</button>
+  </form>
+</section>
+{% endif %}
+
+{# ---------------- the registers #}
+{% if f.registers %}
+<section class="card">
+  <h2>Registers</h2>
+  {% for r in f.registers %}
+  <div class="reg">
+    <div class="reghead"><b>{{ r.id }}</b> <span class="muted">{{ r.pages|length }} page{{ "" if r.pages|length == 1 else "s" }}
+      {% set waiting = r.pages|select("in", f.new_pages)|list %}
+      {% if waiting %} · {{ waiting|length }} not read yet{% else %} · read{% endif %}</span></div>
+    <div class="thumbs">
+      {% for pg in r.pages %}{% if thumbs[pg] %}
+      <a href="{{ url_for('files', fid=f.id, sub=thumbs[pg]) }}" target="_blank" title="{{ pg }}">
+        <img src="{{ url_for('files', fid=f.id, sub=thumbs[pg]) }}" alt="Scan of {{ pg }}" loading="lazy"></a>
+      {% endif %}{% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if running %}
+<script>
+// while work runs, check every few seconds and refresh the page when it moves on
+(() => {
+  let last = null;
+  const tick = async () => {
+    try {
+      const r = await fetch("{{ url_for('status', fid=f.id) }}", { cache: "no-store" });
+      const s = await r.json();
+      const j = s.job || {};
+      const sig = JSON.stringify([j.status, (j.stages || []).map(x => [x.done, x.total, x.started]), j.spent]);
+      if (last !== null && sig !== last) location.reload();
+      last = sig;
+    } catch (e) {}
+    setTimeout(tick, 4000);
+  };
+  tick();
+})();
+</script>
+{% endif %}
+{% endblock %}

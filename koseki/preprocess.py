@@ -21,10 +21,14 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parent.parent
-DATASET = ROOT / "dataset"
-CACHE = ROOT / "cache" / "images"
-HIRES_PAGES = ROOT / "cache" / "hires" / "pages"
+ROOT = Path(__file__).resolve().parent.parent  # code, prompts, configs
+# where the data lives: scans, cache, runs, library, tree. A family's workspace sets KOSEKI_HOME;
+# agents inherit it, so their tools read the same workspace.
+DATA = Path(os.environ.get("KOSEKI_HOME") or ROOT).resolve()
+WORKSPACES = ROOT / "workspaces"
+DATASET = DATA / "dataset"
+CACHE = DATA / "cache" / "images"
+HIRES_PAGES = DATA / "cache" / "hires" / "pages"
 VARIANTS = ["orig", "decolor", "decolor_x2", "decolor_x3", "hires_orig", "hires_decolor"]
 # Default image source for every tool: the high-resolution original (koseki-pictures/*.pdf,
 # matched and aligned by koseki.hires) where one exists, else the workbook image. Agents call
@@ -32,7 +36,7 @@ VARIANTS = ["orig", "decolor", "decolor_x2", "decolor_x3", "hires_orig", "hires_
 SOURCE = os.environ.get("KOSEKI_SOURCE", "hires")
 
 
-COLLECTION = ROOT / "collection"  # registers added from plain scans (koseki.collection); private
+COLLECTION = DATA / "collection"  # registers added from plain scans (koseki.collection); private
 
 
 def collection_pages() -> list[dict]:

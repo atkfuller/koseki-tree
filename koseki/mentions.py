@@ -14,7 +14,7 @@ import json
 import sys
 from pathlib import Path
 
-from koseki.preprocess import ROOT, pages
+from koseki.preprocess import DATA, ROOT, pages
 from koseki.tree import DEFAULT_RUN, OUT as TREE_OUT
 
 PROMPT = ROOT / "pipeline" / "prompts" / "mentions_v1.md"
@@ -45,7 +45,7 @@ def known_for(tree: dict, page_ids: set[str]) -> list[dict]:
 def prepare(run_id: str, translations: Path = DEFAULT_RUN, tree_dir: Path = TREE_OUT,
             only: set[str] | None = None) -> Path:
     """One agent per register (`only`: just these registers)."""
-    run = ROOT / "runs" / run_id
+    run = DATA / "runs" / run_id
     if run.exists():
         raise SystemExit(f"{run} exists; pick a new run id")
     for d in ("known", "tasks", "pred"):

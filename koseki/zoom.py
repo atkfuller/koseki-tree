@@ -13,9 +13,9 @@ import sys
 
 from PIL import Image, ImageDraw
 
-from koseki.preprocess import ROOT, SOURCE, decolor, source_image
+from koseki.preprocess import DATA, ROOT, SOURCE, decolor, source_image
 
-ZOOM_DIR = ROOT / "cache" / ("zoom_hires" if SOURCE == "hires" else "zoom")
+ZOOM_DIR = DATA / "cache" / ("zoom_hires" if SOURCE == "hires" else "zoom")
 MAX_SIDE = 1500  # keep crops within what the vision model sees without downscaling
 
 

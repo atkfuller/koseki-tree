@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="hero">
+  <h1>Turn scanned Japanese family registers into a family tree</h1>
+  <p>A koseki (戸籍) is the Japanese family register: handwritten pages listing a household's members, their
+  births, marriages, adoptions and deaths. Upload the scans, and Claude reads every page, translates it,
+  works out who is who across registers, and builds a family tree you can explore or import into Ancestry,
+  MyHeritage or FamilySearch.</p>
+  <ol class="steps">
+    <li><b>Add the scans</b><span>A PDF or photos of each register's pages</span></li>
+    <li><b>Confirm the cost</b><span>About ${{ "%.0f"|format(4) }} a page, with a spending cap</span></li>
+    <li><b>Open the tree</b><span>Click anyone for their record and the original scan</span></li>
+  </ol>
+</section>
+
+<h2 class="sec">Families</h2>
+<div class="grid">
+  {% for f in families %}
+  <a class="fam{% if f.demo %} demo{% endif %}" href="{{ url_for('family', fid=f.id) }}">
+    {% if f.demo %}<span class="badge">Demo · ready</span>{% endif %}
+    <h3>{{ f.name }}</h3>
+    <p class="muted">{{ f.registers|length }} register{{ "" if f.registers|length == 1 else "s" }} ·
+      {{ f.registers|sum(attribute="pages", start=[])|length }} pages
+      {% if f.has_tree %} · {{ f.people }} people{% endif %}</p>
+    {% if f.job and f.job.status == "running" %}<p class="state run">{{ "Reading…" if f.job.kind == "update" else "Adding scans…" }}</p>
+    {% elif f.new_pages %}<p class="state todo">{{ f.new_pages|length }} page{{ "" if f.new_pages|length == 1 else "s" }} waiting to be read</p>
+    {% elif f.has_tree %}<p class="state ok">Family tree ready</p>
+    {% else %}<p class="state">No scans yet</p>{% endif %}
+  </a>
+  {% endfor %}
+  <form class="fam new" method="post" action="{{ url_for('new_family') }}">
+    <h3>Start a new family</h3>
+    <label>Name <input name="name" placeholder="e.g. Yamada family" required maxlength="80"></label>
+    <button class="btn">Create</button>
+  </form>
+</div>
+{% endblock %}

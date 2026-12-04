@@ -28,12 +28,12 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 
 from koseki.names import norm, split_name
-from koseki.truth import ROOT, TruthPerson, truth_people
+from koseki.truth import DATA, ROOT, TruthPerson, truth_people
 
-JUDGMENTS = ROOT / "eval" / "name_judgments.json"
+JUDGMENTS = DATA / "eval" / "name_judgments.json"
 # Ground-truth fields an adjudicator confirmed wrong against the scan. They stay in the official
 # accuracy (scored as typed); they are only left out of the diagnostic `accuracy_excl_label_errors`.
-LABEL_ERRORS = ROOT / "eval" / "label_errors.json"
+LABEL_ERRORS = DATA / "eval" / "label_errors.json"
 
 
 def load_label_errors() -> set[tuple[str, int, str]]:

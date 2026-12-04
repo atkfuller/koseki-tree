@@ -21,7 +21,7 @@ from pathlib import Path
 
 from koseki.apply_verify import apply as apply_verdicts
 from koseki.checks import check, issue_key
-from koseki.preprocess import ROOT
+from koseki.preprocess import DATA, ROOT
 from koseki.tree import DEFAULT_RUN, OUT as TREE_OUT
 from koseki.views import VIEWS
 
@@ -32,7 +32,7 @@ PER_AGENT = 3
 def prepare(run_id: str, translations: Path = DEFAULT_RUN, tree_dir: Path = TREE_OUT,
             skip: set[str] | None = None) -> Path:
     """`skip`: problems (koseki.checks.issue_key) already re-read in an earlier run."""
-    run = ROOT / "runs" / run_id
+    run = DATA / "runs" / run_id
     if run.exists():
         raise SystemExit(f"{run} exists; pick a new run id")
     tree = json.loads((tree_dir / "tree.json").read_text())
@@ -72,7 +72,7 @@ def prepare(run_id: str, translations: Path = DEFAULT_RUN, tree_dir: Path = TREE
 
 
 def apply(run_id: str) -> dict:
-    run = ROOT / "runs" / run_id
+    run = DATA / "runs" / run_id
     by_page = defaultdict(list)
     n_changes = n_resolved = n_problems = 0
     for f in sorted((run / "answers").glob("*.json")):

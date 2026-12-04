@@ -20,12 +20,12 @@ from pathlib import Path
 
 from PIL import Image
 
-from koseki.preprocess import ROOT, SOURCE, decolor, has_hires, make_variant, pages, source_image
+from koseki.preprocess import DATA, ROOT, SOURCE, decolor, has_hires, make_variant, pages, source_image
 
 # Workbook-image views keep their original location (earlier runs reference them).
-VIEWS = ROOT / "cache" / ("views_hires" if SOURCE == "hires" else "views")
-HINTS = ROOT / "cache" / "hints"
-OCR = ROOT / "cache" / "ocr"
+VIEWS = DATA / "cache" / ("views_hires" if SOURCE == "hires" else "views")
+HINTS = DATA / "cache" / "hints"
+OCR = DATA / "cache" / "ocr"
 QUADRANTS = {"q_tr": (1, 0), "q_tl": (0, 0), "q_br": (1, 1), "q_bl": (0, 1)}
 OVERLAP = 0.12
 ZOOM = 2

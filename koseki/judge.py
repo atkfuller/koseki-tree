@@ -19,12 +19,12 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from koseki.preprocess import ROOT
+from koseki.preprocess import DATA, ROOT
 from koseki.tree import OUT as TREE_OUT
 from koseki.views import VIEWS
 
 PROMPT = ROOT / "pipeline" / "prompts" / "judge_v1.md"
-LABELS = ROOT / "labels" / "identity_labels.jsonl"
+LABELS = DATA / "labels" / "identity_labels.jsonl"
 PER_AGENT = 5
 
 
@@ -47,7 +47,7 @@ def _blind(q: dict) -> dict:
 
 def prepare(run_id: str, tree_dir: Path = TREE_OUT, skip: set[str] | None = None) -> Path:
     """`skip`: question keys already judged in an earlier run."""
-    run = ROOT / "runs" / run_id
+    run = DATA / "runs" / run_id
     if run.exists():
         raise SystemExit(f"{run} exists; pick a new run id")
     for d in ("questions", "casebook", "tasks", "verdicts"):
@@ -83,7 +83,7 @@ def prepare(run_id: str, tree_dir: Path = TREE_OUT, skip: set[str] | None = None
 
 def score(run_id: str) -> dict:
     from koseki.tree import load_verdicts
-    verdicts = load_verdicts(ROOT / "runs" / run_id)
+    verdicts = load_verdicts(DATA / "runs" / run_id)
     labels = load_labels()
     both = [k for k in verdicts if k in labels]
     agree = [k for k in both if verdicts[k]["decision"] == labels[k]["decision"]]

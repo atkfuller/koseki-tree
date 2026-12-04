@@ -29,7 +29,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from koseki.preprocess import ROOT
+from koseki.preprocess import DATA, ROOT
 
 MOTHER_AGE, FATHER_AGE, MIN_MARRIAGE_AGE, MAX_AGE = (14, 50), (15, 70), 12, 105
 
@@ -182,7 +182,7 @@ def check(tree: dict, records: dict) -> list[dict]:
 
 
 def main(argv: list[str]) -> int:
-    path = Path(argv[0]) if argv else ROOT / "tree" / "tree.json"
+    path = Path(argv[0]) if argv else DATA / "tree" / "tree.json"
     tree = json.loads(path.read_text())
     records = {r["record_id"]: r for r in json.loads((path.parent / "records.json").read_text())["records"]}
     issues = check(tree, records)
